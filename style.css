@@ -1,97 +1,438 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
 body {
-  margin: 0;
-  font-family: Arial;
-  background: #1e1e1e;
+  font-family: Arial, sans-serif;
+  background: #1a1a1a;
   color: white;
+  user-select: none;
+  height: 100vh;
+  overflow: hidden;
 }
 
+/* ── Layout principal ─────────────────────────── */
 .container {
   display: flex;
   height: 100vh;
 }
 
-#scoreBar {
-  width: 20px;
-  height: 90%;
-  background: white;
-  margin-right: 20px;
-}
-
-.board-container {
+/* ── Painel esquerdo ──────────────────────────── */
+.left-panel {
   width: 60%;
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  position: relative;
+}
+
+/* ── Botão flip (canto superior esquerdo) ──────── */
+#flipBtn {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid #3a3a3a;
+  background: #242424;
+  color: #aaa;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s, transform 0.3s ease;
+  z-index: 5;
+}
+#flipBtn:hover { background: #2e2e2e; color: white; transform: rotate(180deg); }
+
+/* Tooltip do flipBtn */
+#flipBtn::after {
+  content: "Virar tabuleiro";
+  position: absolute;
+  left: 44px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #2a2a2a;
+  color: #ccc;
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  border: 1px solid #3a3a3a;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+#flipBtn:hover::after { opacity: 1; }
+
+/* ── Score Bar + Tabuleiro ────────────────────── */
+.board-container {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+#scoreBar {
+  position: relative;
+  width: 16px;
+  background: #111;
+  border-radius: 8px;
+  overflow: visible;
+  border: 1px solid #2e2e2e;
+  flex-shrink: 0;
+  align-self: stretch;
+}
+
+#scoreFill {
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 100%;
+  height: 50%;
+  background: #f0d9b5;
+  border-radius: 0 0 7px 7px;
+  transition: height 0.45s cubic-bezier(.4,0,.2,1);
+}
+
+#scoreLabel {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%) translateY(50%);
+  bottom: 50%;
+  font-size: 8px;
+  font-weight: bold;
+  color: #111;
+  background: #f0d9b5;
+  padding: 1px 3px;
+  border-radius: 3px;
+  pointer-events: none;
+  transition: bottom 0.45s cubic-bezier(.4,0,.2,1);
+  white-space: nowrap;
+  z-index: 2;
+}
+
+#board { width: 460px; }
+
+/* ── Highlights de casas ──────────────────────── */
+.highlight-from {
+  background: rgba(130, 151, 105, 0.55) !important;
+}
+.highlight-to {
+  background: rgba(130, 151, 105, 0.75) !important;
+}
+
+/* ── Gráfico — removido do left-panel ────────── */
+
+.acc-color {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.white-dot { background: #f0d9b5; border: 1px solid #888; }
+.black-dot { background: #2a2a2a; border: 1px solid #555; }
+
+/* ── Modal de resultados ──────────────────────── */
+#resultsModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.72);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+#resultsModal.open { display: flex; }
+
+#resultsBox {
+  background: #1e1e1e;
+  border: 1px solid #333;
+  border-radius: 14px;
+  padding: 28px 32px;
+  width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+  animation: modalIn 0.2s ease;
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+#resultsHeader {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
 }
 
-#board {
-  width: 500px;
+#resultsTitle {
+  font-size: 16px;
+  font-weight: bold;
+  color: #ddd;
 }
 
-.menu {
-  text-align: center;
-  width: 40%;
-  padding: 20px;
+#resultsHeader button {
+  padding: 3px 8px;
+  background: transparent;
+  border: none;
+  color: #555;
+  font-size: 14px;
+  cursor: pointer;
+  width: auto;
+  flex-shrink: 0;
+}
+#resultsHeader button:hover { color: white; transform: none; }
+
+#resultsAccuracy {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: #161616;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.res-side {
+  flex: 1;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.res-sep {
+  width: 1px;
+  height: 40px;
   background: #2a2a2a;
+}
+
+.res-label { font-size: 13px; color: #666; flex: 1; }
+.res-val   { font-size: 22px; font-weight: bold; color: white; }
+
+#evalChartWrap {
+  width: 100%;
+  height: 100px;
+  background: #161616;
+  border-radius: 8px;
+  border: 1px solid #2a2a2a;
+  overflow: hidden;
+  cursor: pointer;
+}
+#evalChart { width: 100%; height: 100%; display: block; }
+
+#startReviewBtn {
+  padding: 13px;
+  background: #2a2a4a;
+  border-color: #4a4a8a;
+  color: #aaaaff;
+  font-size: 14px;
+  border-radius: 9px;
+}
+#startReviewBtn:hover { background: #33336a; }
+
+/* ── Menu lateral ─────────────────────────────── */
+.menu {
+  width: 40%;
+  padding: 20px 20px 16px;
+  background: #212121;
   display: flex;
   flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+  border-left: 1px solid #2a2a2a;
 }
 
+.menu h2 { font-size: 19px; flex-shrink: 0; }
+
+/* ── Textarea / Botão analisar ────────────────── */
 textarea {
-  width: 96%;
-  height: 120px;
-  margin-top: 10px;
+  width: 100%;
+  height: 110px;
   padding: 10px;
-
-  border: 2px solid #444;
-  border-radius: 10px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-
-  color: white;
-  background-color: #1e1e1e;
+  border: 1px solid #333;
+  border-radius: 8px;
+  color: #ccc;
+  background: #181818;
+  resize: none;
+  font-size: 12px;
+  flex-shrink: 0;
 }
 
 button {
-  margin-top: 10px;
-  padding: 15px;
+  padding: 11px;
   cursor: pointer;
-
-  border-radius: 10px;
-  box-shadow: 0 10px 10px rgba(0, 0, 0, 0.1);
-
+  border: 1px solid #333;
+  border-radius: 8px;
   color: white;
-  background-color: #1e1e1e;
+  background: #1a1a1a;
+  transition: background 0.15s, transform 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+button:hover:not(:disabled) { background: #2e2e2e; transform: translateY(1px); }
+button:disabled { opacity: 0.3; cursor: default; transform: none; }
+
+/* ── Move list ────────────────────────────────── */
+#moveList {
+  display: none;
+  flex-direction: column;
+  gap: 1px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+#moveList::-webkit-scrollbar { width: 4px; }
+#moveList::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+.move-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
 }
 
-button:hover {
-  background-color: #333;
-  transform: translateY(2px);
+.move-num {
+  color: #444;
+  font-size: 11px;
+  width: 24px;
+  text-align: right;
+  flex-shrink: 0;
 }
 
+.move-token {
+  flex: 1;
+  text-align: center;
+  padding: 4px 4px;
+  border-radius: 5px;
+  font-size: 13px;
+  cursor: pointer;
+  color: #bbb;
+  transition: background 0.1s, color 0.1s;
+  position: relative;
+}
+.move-token:hover { background: #2a2a2a; color: white; }
+.move-token.active { background: #2e2e4a; color: white; font-weight: bold; }
+
+/* ícone de classificação no token */
+.move-token .token-icon {
+  font-size: 9px;
+  vertical-align: super;
+  margin-left: 2px;
+}
+
+/* ── Navegação ────────────────────────────────── */
 .nav-controls {
   display: flex;
-  justify-content: space-between;
-  margin-top: 20px;
   align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
-
-.nav-controls button {
-  width: 35%;
-}
+.nav-controls button { flex: 1; }
 
 #moveCounter {
-    color: #888686;
-    font-size: 30px;
+  color: #666;
+  font-size: 13px;
+  min-width: 55px;
+  text-align: center;
 }
 
-pre {
-  margin-top: 50px;
-  background: #1e1e1e;
+/* ── Painel info lance ────────────────────────── */
+#output {
+  background: #181818;
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.9;
+  color: #bbb;
+  min-height: 105px;
+  flex-shrink: 0;
+}
+
+.info-move {
+  font-size: 15px;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.info-num  { color: #555; font-size: 13px; }
+.info-san  { color: white; font-weight: bold; font-size: 17px; }
+.info-badge {
+  font-size: 10px;
+  font-weight: bold;
+  padding: 2px 7px;
+  border-radius: 99px;
+  color: #111;
+  cursor: default;
+}
+.info-score, .info-best, .info-loss { color: #888; font-size: 12px; }
+.info-score strong, .info-best strong { color: #ddd; }
+.info-uci { color: #444; font-size: 11px; }
+
+/* botão comparar no painel */
+#compareBtn {
+  margin-top: 6px;
+  padding: 6px 10px;
+  font-size: 11px;
+  background: #1e1e3a;
+  border-color: #3a3a6a;
+  color: #8888ff;
+  border-radius: 6px;
+  width: 100%;
+}
+#compareBtn:hover { background: #28285a; }
+
+/* ── Modo comparação ──────────────────────────── */
+#comparePanel {
+  background: #181818;
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
   padding: 10px;
-  height: 200px;
-  overflow: auto;
-  color: #0f0;
-
-  border-radius: 10px;
-  box-shadow: 0 10px 10px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
 }
+
+.compare-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #888;
+}
+
+.compare-header button {
+  padding: 2px 6px;
+  font-size: 11px;
+  background: transparent;
+  border: none;
+  color: #666;
+  cursor: pointer;
+  min-width: unset;
+  width: auto;
+}
+.compare-header button:hover { color: white; transform: none; }
+
+.compare-boards {
+  display: flex;
+  gap: 10px;
+}
+
+.compare-item { flex: 1; }
+
+.compare-label {
+  font-size: 10px;
+  color: #555;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+#boardPlayed, #boardBest { width: 100%; }

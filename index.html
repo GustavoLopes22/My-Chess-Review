@@ -1,48 +1,119 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-    <meta charset="UTF-8">
-    <title>My Chess Review</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chessboard.js/1.0.0/chessboard-1.0.0.min.css">
-    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css"
-        integrity="sha384-q94+BZtLrkL1/ohfjR8c6L+A6qzNH9R2hBLwyoAfu3i/WCvQjzL2RQJ3uNHDISdU" crossorigin="anonymous">
+  <meta charset="UTF-8">
+  <title>My Chess Review</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
 </head>
-
 <body>
 
-    <div class="container">
-        <div class="board-container">
-            <div id="scoreBar"></div>
-            <div id="board" style="width: 70%"></div>
-        </div>
+<div class="container">
 
-        <div class="menu">
-            <h2>♟️ Chess Review</h2>
+  <!-- LADO ESQUERDO -->
+  <div class="left-panel">
 
-            <textarea id="pgnInput" placeholder="Cole o PGN aqui..."></textarea>
-            <button id="analyzeBtn">Game Review</button>
+    <!-- Botão virar tabuleiro -->
+    <button id="flipBtn" title="Virar tabuleiro">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+        <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41zm-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9z"/>
+        <path fill-rule="evenodd" d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5.002 5.002 0 0 0 8 3zM3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.1z"/>
+      </svg>
+    </button>
 
-            <div class="nav-controls">
-                <button id="prevBtn" disabled><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-left-fill" viewBox="0 0 16 16"><path d="m3.86 8.753 5.482 4.796c.646.566 1.658.106 1.658-.753V3.204a1 1 0 0 0-1.659-.753l-5.48 4.796a1 1 0 0 0 0 1.506z" /></svg></button>
-                <span id="moveCounter">00:00</span>
-                <button id="nextBtn" disabled><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-right-fill" viewBox="0 0 16 16"><path d="m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z" /></svg></button>
-            </div>
-
-            <pre id="output"></pre>
-        </div>
+    <!-- Tabuleiro + score bar -->
+    <div class="board-container">
+      <div id="scoreBar">
+        <div id="scoreFill"></div>
+        <span id="scoreLabel">0</span>
+      </div>
+      <div id="board"></div>
     </div>
 
-    <script src="https://code.jquery.com/jquery-3.5.1.min.js"
-        integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous">
-    </script>
-    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"
-        crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" crossorigin="anonymous"></script>
-    <script src="stockfish.js"></script>
-    <script src="script.js"></script>
+  </div>
+
+  <!-- MODAL DE RESULTADOS (aparece ao fim da análise) -->
+  <div id="resultsModal">
+    <div id="resultsBox">
+      <div id="resultsHeader">
+        <span id="resultsTitle">Análise concluída</span>
+        <button id="closeResults">✕</button>
+      </div>
+      <div id="resultsAccuracy">
+        <div class="res-side">
+          <span class="acc-color white-dot"></span>
+          <span class="res-label">Brancas</span>
+          <span class="res-val" id="resWhiteVal">—</span>
+        </div>
+        <div class="res-sep"></div>
+        <div class="res-side">
+          <span class="acc-color black-dot"></span>
+          <span class="res-label">Pretas</span>
+          <span class="res-val" id="resBlackVal">—</span>
+        </div>
+      </div>
+      <div id="evalChartWrap">
+        <canvas id="evalChart"></canvas>
+      </div>
+      <button id="startReviewBtn">Revisar partida →</button>
+    </div>
+  </div>
+
+  <!-- MENU LATERAL -->
+  <div class="menu">
+    <h2>♟️ Chess Review</h2>
+
+    <!-- INPUT PGN -->
+    <textarea id="pgnInput" placeholder="Cole o PGN aqui..."></textarea>
+    <button id="analyzeBtn">Game Review</button>
+
+    <!-- LISTA DE MOVIMENTOS -->
+    <div id="moveList"></div>
+
+    <!-- NAVEGAÇÃO -->
+    <div class="nav-controls">
+      <button id="prevBtn" disabled>
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+          <path d="m3.86 8.753 5.482 4.796c.646.566 1.658.106 1.658-.753V3.204a1 1 0 0 0-1.659-.753l-5.48 4.796a1 1 0 0 0 0 1.506z"/>
+        </svg>
+      </button>
+      <span id="moveCounter">— / —</span>
+      <button id="nextBtn" disabled>
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+          <path d="m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- PAINEL INFO -->
+    <div id="output"></div>
+
+    <!-- MODO COMPARAÇÃO -->
+    <div id="comparePanel" style="display:none">
+      <div class="compare-header">
+        <span>Comparação</span>
+        <button id="closeCompare">✕</button>
+      </div>
+      <div class="compare-boards">
+        <div class="compare-item">
+          <div class="compare-label">Jogado</div>
+          <div id="boardPlayed"></div>
+        </div>
+        <div class="compare-item">
+          <div class="compare-label">Melhor lance</div>
+          <div id="boardBest"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+<script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="stockfish.js"></script>
+<script src="script.js"></script>
 
 </body>
-
 </html>
