@@ -10,6 +10,13 @@ body {
   height: 100vh;
 }
 
+#scoreBar {
+  width: 20px;
+  height: 90%;
+  background: white;
+  margin-right: 20px;
+}
+
 .board-container {
   width: 60%;
   display: flex;
